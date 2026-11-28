@@ -8,6 +8,7 @@
 class Cubic {
     public:
     Cubic();
+    ~Cubic();
     Cubic(int s0, float v0, int s1, float v1, unsigned long t1);
 
     void set(int s0, float v0, int s1, float v1, unsigned long t1);
@@ -21,5 +22,5 @@ class Cubic {
 
 
     private:
-    float c[4];
+    float *c;
 };

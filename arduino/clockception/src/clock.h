@@ -18,7 +18,7 @@ class Clock {
 
     private:
 
-    CubicStepper m1;
-    CubicStepper m2;
+    CubicStepper *m1;
+    CubicStepper *m2;
     Config config;
 };

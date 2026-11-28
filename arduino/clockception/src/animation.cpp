@@ -1,5 +1,18 @@
 #include "animation.h"
 
+
+Animation::Animation() {
+    keyframes = new keyframe[MAXFRAMES];
+    if (!keyframes) {
+        while(1) {
+            Serial.println("Could not allocate memory for Animation, stopping.");
+            delay(1000);
+        }
+    }
+    numFrames = 0;
+    firstFrame = 0;
+}
+
 void Animation::push(int16_t s, int16_t v, uint16_t t) {
     if (numFrames<MAXFRAMES) {
         uint8_t i = (firstFrame+numFrames)%MAXFRAMES;

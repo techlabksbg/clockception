@@ -2,15 +2,22 @@
 
 void saveConfig(Config &config) {
     uint8_t *addr = (uint8_t *) &config;
-    for (int i=0; i<sizeof(Config); i++) {
+    for (unsigned int i=0; i<sizeof(Config); i++) {
         EEPROM.write(i, addr[i]);
     }
 }
 
 void loadConfig(Config &config) {
     uint8_t *addr = (uint8_t *) &config;
-    for (int i=0; i<sizeof(Config); i++) {
+    for (unsigned int i=0; i<sizeof(Config); i++) {
         addr[i] = EEPROM.read(i);
+    }
+    // In case of non-sensical data (like new EEPROM)
+    if (config.address<8 || config.address>120) {
+        config.address=8;
+        config.offset_m1 = 0;
+        config.offset_m2 = 0;
+        saveConfig(config);
     }
 }
 
@@ -26,6 +33,7 @@ void showConfig(Config &config) {
 
 void showHelp() {
     Serial.println("h: show this help");
+    Serial.println("s: show current config");
     Serial.println("a 123: set I2C address to 123 (decimal)");
     Serial.println("o1 42: set motor1 offset to 42 (decimal)");
     Serial.println("o2 67: set motor2 offset to 67 (decimal)");
@@ -55,9 +63,10 @@ void configLoop(Config &config) {
     static char buffer[20];
     static unsigned int nbytes = 0;
     static unsigned long lastChristmas = 0;
-    bool enabled = true;
+    static bool enabled = true;
     if (!enabled) return;
-    if ((millis()-lastChristmas)>10000L) {  // disable after 10 seconds
+    if (millis()>lastChristmas+10000L) {  // disable after 10 seconds
+        Serial.println("configLoop disabled");
         enabled = false;
         return;
     }
@@ -66,16 +75,23 @@ void configLoop(Config &config) {
         if (nbytes<sizeof(buffer)) {
             buffer[nbytes++] = Serial.read();
         }
+        // Echo
+        Serial.print(buffer[nbytes-1]);
         if (nbytes == sizeof(buffer)) {
             Serial.println("Input too long, clearing buffer.");
             nbytes = 0;
         }
-        if (nbytes>0 && (buffer[nbytes]==10 || buffer[nbytes]==13)) { // some newline arrived
-            while (Serial.available()) Serial.read();
+        if (nbytes>0 && (buffer[nbytes-1]==10 || buffer[nbytes-1]==13)) { // some newline arrived
+            delay(1);
+            while (Serial.available()) {
+                Serial.read();
+                delay(1);
+            }
             if (buffer[0]=='h') {
                 showHelp();
-            }
-            if (buffer[0]=='a') {
+            } else if (buffer[0]=='s') {
+                showConfig(config);
+            } else if (buffer[0]=='a') {
                 int r = parseInt(buffer, 1, nbytes);
                 if (r>=8 && r<=119) {
                     config.address = r;
@@ -92,7 +108,7 @@ void configLoop(Config &config) {
                 if (buffer[1]=='1') {
                     config.offset_m1 = r;
                 } else {
-                    config.offset_m1 = r;
+                    config.offset_m2 = r;
                 }
                 Serial.print("Set offset of motor ");
                 Serial.print(buffer[1]-'0');
@@ -102,9 +118,18 @@ void configLoop(Config &config) {
                 saveConfig(config);
             } else {
                 Serial.println("Bad command.");
+                for (unsigned int i=0; i<nbytes; i++) {
+                    Serial.print('[');
+                    Serial.print(i);
+                    Serial.print(']');
+                    Serial.print((int)buffer[i]);
+                    Serial.print(" <-> ");
+                    Serial.println(buffer[i]);
+                }
                 showHelp();
             }
-            nbytes = 0;            
+
+            nbytes = 0;         
         }
     }
 }

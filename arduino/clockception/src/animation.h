@@ -1,10 +1,12 @@
 #pragma once
 #include <Arduino.h>
 
-#define MAXFRAMES 40
+#define MAXFRAMES 20
 
 class Animation {
     public:
+
+    Animation();
 
     struct keyframe {
         int16_t s;   // Position in steps (gets normalized to 0-2047 after the animation)
@@ -21,7 +23,7 @@ class Animation {
 
     private:
     
-    keyframe keyframes[MAXFRAMES];
+    keyframe *keyframes = nullptr;
 
     uint16_t firstFrame=0;  // First valid entry (if numFrames>0)
     uint16_t numFrames=0;   // Number entries

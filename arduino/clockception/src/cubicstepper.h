@@ -45,7 +45,7 @@ class CubicStepper {
 
     unsigned long startus = 0;  // When cubic animation startet
     unsigned long nextus = 0;   // When the next thing should/could happen
-    Cubic c;
+    Cubic *c;
 
     int maxHallValue = 0;
     int minHallValue = 1024;
@@ -55,5 +55,5 @@ class CubicStepper {
 
     bool inverted = false;
 
-    Animation animation;
+    Animation *animation;
 };

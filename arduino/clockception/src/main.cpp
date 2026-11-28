@@ -13,6 +13,7 @@ Config config;
 
 void setup() {
   Serial.begin(115200);
+  Serial.println("Setup");
   loadConfig(config);
   showConfig(config);
   clock.begin(config, motor1_pins, motor2_pins);

@@ -1,7 +1,18 @@
 #include <Arduino.h>
 #include "cubic.h"
 
-Cubic::Cubic() {}
+Cubic::Cubic() {
+    c = new float[4];
+    if (!c) {
+        while(1) {
+            Serial.println("Could not allocate memory for Cubic");
+            delay(1000);
+        }
+    }
+}
+Cubic::~Cubic() {
+    delete[] c;
+}
 
 Cubic::Cubic(int _s0, float _v0, int _s1, float _v1, unsigned long _t1) {
     set(_s0, _v0, _s1, _v1, _t1);

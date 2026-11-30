@@ -20,7 +20,7 @@ void CubicStepper::homing() {
     unsigned long now = micros();
     //if (now>nextus) {
     if (now-nextus < 0x7fffffffL) {
-        int v = analogRead(pins[4]);
+        int v = (analogRead(pins[4])+analogRead(pins[4])+analogRead(pins[4])+analogRead(pins[4])+analogRead(pins[4]))/5;
         
         if (v>maxHallValue) {
             /*Serial.print("M");
@@ -39,10 +39,15 @@ void CubicStepper::homing() {
             minHallPosition = s;
         }
         forward();
-        nextus = now+MIN_TICK_DURATION;
+        nextus = now+MIN_TICK_DURATION*2;
         if (s>FULL_REVOLUTION) {
             int zeroPos = maxHallPosition;
-            if ((512-minHallPosition)>(maxHallPosition-512)) {
+            /*Serial.print("minHallValue = ");
+            Serial.print(minHallValue);
+            Serial.print(" maxHallValue = ");
+            Serial.println(maxHallValue); */
+
+            if ((512-minHallValue)>(maxHallValue-512)) {
                 zeroPos = minHallPosition;
             }
             s -= zeroPos;
@@ -191,6 +196,7 @@ void CubicStepper::home(int offset) {
     animation->clear();
     s = 0;
     maxHallValue = 0;
+    minHallValue = 1024;
     state = HOMING;
 }
 

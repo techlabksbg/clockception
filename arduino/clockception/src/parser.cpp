@@ -13,13 +13,21 @@ void parseCommand(Clock &clock) {
       break;
     case 1:
     case 2: // Animation Data
+      Serial.println("setAnimationData");
       clock.setAnimationData();
       break;
     case 3: // startAnimation
+      Serial.println("Start");
       clock.start();
       break;
     case 4: // return position and speed
       clock.sendState();
+      break;
+    case 5: 
+      clock.sendConfig();
+      break;
+    case 6:
+      clock.setConfig();
       break;
     }
 }

@@ -8,9 +8,14 @@ struct Config {
     uint16_t offset_m2;
 };
 
+enum UserChoice {
+    Normal,
+    Demo,
+    Zero
+};
 
 
 void saveConfig(Config &config);
 void loadConfig(Config &config);
 void showConfig(Config &config);
-void configLoop(Config &config);
+UserChoice configLoop(Config &config);

@@ -16,13 +16,11 @@ void setup() {
   Serial.println("Setup");
   loadConfig(config);
   showConfig(config);
-  clock.begin(config, motor1_pins, motor2_pins);
+  clock.begin(&config, motor1_pins, motor2_pins);
 }
 
 void loop() {
-  clock.loop();
-  configLoop(config);
-//  Serial.println(analogRead(A0));
-//  delay(100);
+  UserChoice userChoice = configLoop(config);
+  clock.loop(userChoice);
 }
 

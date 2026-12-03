@@ -37,6 +37,8 @@ void showHelp() {
     Serial.println("a 123: set I2C address to 123 (decimal)");
     Serial.println("o1 42: set motor1 offset to 42 (decimal)");
     Serial.println("o2 67: set motor2 offset to 67 (decimal)");
+    Serial.println("z: zero in");
+    Serial.println("d: start demo");
 }
 
 int parseInt(char *buffer, int start, int buffer_length) {
@@ -59,19 +61,19 @@ int parseInt(char *buffer, int start, int buffer_length) {
     return neg ? -res : res;
 }
 
-void configLoop(Config &config) {
+UserChoice configLoop(Config &config) {
     static char buffer[20];
     static unsigned int nbytes = 0;
     static unsigned long lastChristmas = 0;
     static bool enabled = true;
-    if (!enabled) return;
-    if (millis()>lastChristmas+10000L) {  // disable after 10 seconds
+    if (!enabled) return Normal;
+    if (millis()>lastChristmas+30000L) {  // disable after 30 seconds
         Serial.println("configLoop disabled");
         enabled = false;
-        return;
+        return Normal;
     }
     if (Serial.available()) {
-        lastChristmas = millis()+20000L; // Keep open for another 20+10 seconds.
+        lastChristmas = millis()+30000L; // Keep open for another 30+30 seconds.
         if (nbytes<sizeof(buffer)) {
             buffer[nbytes++] = Serial.read();
         }
@@ -91,6 +93,12 @@ void configLoop(Config &config) {
                 showHelp();
             } else if (buffer[0]=='s') {
                 showConfig(config);
+            } else if (buffer[0]=='d') {
+                nbytes = 0;
+                return Demo; // Start Demo mode
+            } else if (buffer[0]=='z') {
+                nbytes = 0;
+                return Zero; // Start Demo mode
             } else if (buffer[0]=='a') {
                 int r = parseInt(buffer, 1, nbytes);
                 if (r>=8 && r<=119) {
@@ -132,4 +140,5 @@ void configLoop(Config &config) {
             nbytes = 0;         
         }
     }
+    return Normal;
 }
